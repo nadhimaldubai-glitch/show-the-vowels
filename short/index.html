@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Show the Short Vowels: Listen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, for a child sitting next to a parent
+   IDEA: the workbook's own color code, turned into tap-to-hear word cards
+   PICTURE: the big word cards themselves, letters colored blue / orange / green
+   COLOUR and TYPE: white paper, unit color bands, Baloo 2 rounded letters
+   LAYOUT: unit tabs on top, one unit at a time, big cards in a wrapping grid */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1b1a22);--card:light-dark(#fff,#262532);--ink:light-dark(#1f2340,#f3f1ff);--soft:light-dark(#6b6f86,#b8b6cc);
+--blue:light-dark(#1f6fe5,#6fa8ff);--orange:light-dark(#f07a10,#ffa24d);--green:light-dark(#1a9e4b,#5fd88c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,14px) 8px;max-width:1100px;margin:auto}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:800}
+.lead{color:var(--soft);margin:6px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px max(4vw,14px);max-width:1100px;margin:auto}
+.tabs a{flex:none;text-decoration:none;font-weight:800;color:#fff;padding:8px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center;opacity:.55}
+.tabs a.on{opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+main{max-width:1100px;margin:auto;padding:0 max(4vw,14px) 40px}
+.unit{display:none}.unit.on{display:block}
+.band{border-radius:24px;color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between}
+.band h2{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.05}
+.band p{margin:0;font-size:18px}
+.say{border:0;background:#fff;color:var(--ink);font:800 20px "Baloo 2",sans-serif;padding:10px 20px;border-radius:16px;min-height:52px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+h3{font-size:22px;margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.w{border:3px solid transparent;background:var(--card);color:var(--ink);border-radius:20px;padding:14px 10px 10px;cursor:pointer;font:800 34px/1 "Baloo 2",sans-serif;box-shadow:0 4px 0 light-dark(#e6dccb,#111);text-align:center;min-height:96px}
+.w small{display:block;font:600 14px "Baloo 2",sans-serif;color:var(--soft);margin-top:6px}
+.w:focus-visible,.say:focus-visible,.tabs a:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.w.playing{border-color:var(--orange);transform:scale(1.04)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.arrow{font:800 26px "Baloo 2";color:var(--green)}
+.b{color:var(--blue)}.o{color:var(--orange)}.g{color:var(--green)}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 0;font-weight:600;font-size:16px}
+.note{color:var(--soft);font-size:15px;margin-top:28px}
+@media (prefers-reduced-motion:no-preference){.w{transition:transform .15s}}
+</style></head><body>
+<header>
+<h1>Show the Short Vowels: Tap and Listen</h1>
+<p class="lead">Tap any word to hear it. Tap the button in the colored box to hear words with the short vowel sound.</p>
+<div class="key"><span><b class="b">Blue</b> = short vowel</span></div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<p class="note" style="max-width:1100px;margin:0 auto;padding:0 max(4vw,14px) 30px">If you hear nothing, turn up the volume and check the phone is not on silent.</p>
+<script>
+{
+const U=[
+{id:'unit-1',n:1,name:'Short A',letter:'A',col:'#f07a10',key:'apple, ant, cat',
+ pairs:[],sound:['c{a}t','m{a}p','b{a}g','j{a}m'],
+ teams:[['-at family',['c{a}t','h{a}t','b{a}t','m{a}t']],['-an family',['c{a}n','f{a}n','p{a}n','v{a}n']],['-ap family',['c{a}p','m{a}p','n{a}p','t{a}p']]]},
+{id:'unit-2',n:2,name:'Short E',letter:'E',col:'#1a9e4b',key:'egg, elbow, bed',
+ pairs:[],sound:['b{e}d','h{e}n','n{e}t','l{e}g'],
+ teams:[['-et family',['n{e}t','p{e}t','w{e}t','j{e}t']],['-en family',['h{e}n','p{e}n','t{e}n','m{e}n']],['-ed family',['b{e}d','r{e}d','f{e}d','sl{e}d']]]},
+{id:'unit-3',n:3,name:'Short I',letter:'I',col:'#1f6fe5',key:'igloo, insect, pig',
+ pairs:[],sound:['p{i}g','s{i}x','l{i}d','w{i}g'],
+ teams:[['-ig family',['p{i}g','w{i}g','d{i}g','b{i}g']],['-in family',['p{i}n','f{i}n','b{i}n','w{i}n']],['-it family',['s{i}t','h{i}t','k{i}t','b{i}t']]]},
+{id:'unit-4',n:4,name:'Short O',letter:'O',col:'#7b3fe4',key:'octopus, ostrich, dog',
+ pairs:[],sound:['d{o}g','p{o}t','b{o}x','m{o}p'],
+ teams:[['-op family',['t{o}p','h{o}p','m{o}p','p{o}p']],['-ot family',['p{o}t','d{o}t','h{o}t','c{o}t']],['-og family',['d{o}g','l{o}g','fr{o}g','j{o}g']]]},
+{id:'unit-5',n:5,name:'Short U',letter:'U',col:'#e0284f',key:'umbrella, up, bug',
+ pairs:[],sound:['b{u}g','c{u}p','s{u}n','r{u}g'],
+ teams:[['-ug family',['b{u}g','r{u}g','m{u}g','h{u}g']],['-un family',['s{u}n','r{u}n','b{u}n','f{u}n']],['-ub family',['c{u}b','t{u}b','r{u}b','s{u}b']]]}
+];
+// {x}=blue short, (x)=orange long, [x]=green helper
+const paint=s=>s.replace(/\{(.+?)\}/g,'<span class="b">$1</span>').replace(/\((.+?)\)/g,'<span class="o">$1</span>').replace(/\[(.+?)\]/g,'<span class="g">$1</span>');
+const plain=s=>s.replace(/[{}()\[\]]/g,'');
+let UN=1;const card=s=>`<button class="w" data-say="${plain(s)}" data-file="audio/S${UN}-${plain(s).toLowerCase()}.mp3">${paint(s)}</button>`;
+document.getElementById('tabs').innerHTML=U.map(u=>`<a href="#${u.id}" data-id="${u.id}" style="background:${u.col}">Unit ${u.n}: ${u.name}</a>`).join('');
+document.getElementById('main').innerHTML=U.map(u=>(UN=u.n,`<section class="unit" id="${u.id}">
+<div class="band" style="background:${u.col}"><div><h2>Unit ${u.n}: ${u.name}</h2><p>The short ${u.letter} sound, as in: ${u.key}</p></div>
+<button class="say" data-say="${u.key}" data-file="audio/S${u.n}-button.mp3">▶ Hear short ${u.letter}</button></div>
+<h3>Sound it out</h3><div class="grid">${u.sound.map(card).join('')}</div>
+${u.teams.map(t=>`<h3>${t[0]}</h3><div class="grid">${t[1].map(card).join('')}</div>`).join('')}
+</section>`)).join('');
+let voice=null;
+const pick=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-US'&&/Samantha|Google US|Aria|Jenny/i.test(x.name))||v.find(x=>x.lang==='en-US')||v.find(x=>x.lang&&x.lang.startsWith('en'))||null}catch(e){}};
+try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
+let cur=null;
+const tts=(b)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-US';if(voice)u.voice=voice;u.rate=.75;u.onend=u.onerror=()=>b.classList.remove('playing');speechSynthesis.speak(u)}catch(err){b.classList.remove('playing')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;
+ document.querySelectorAll('.playing').forEach(x=>x.classList.remove('playing'));b.classList.add('playing');
+ try{if(cur){cur.pause();cur=null}}catch(err){}
+ if(b.dataset.file){const a=new Audio(b.dataset.file);cur=a;a.onended=()=>b.classList.remove('playing');a.onerror=()=>tts(b);
+  const p=a.play();if(p&&p.catch)p.catch(()=>tts(b));}else tts(b);
+ setTimeout(()=>b.classList.remove('playing'),4000);});
+const show=()=>{const id=(location.hash||'#unit-1').slice(1);const ok=U.some(u=>u.id===id)?id:'unit-1';
+ document.querySelectorAll('.unit').forEach(s=>s.classList.toggle('on',s.id===ok));
+ document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.id===ok));window.scrollTo(0,0)};
+window.addEventListener('hashchange',show);show();
+}
+</script></body></html>
