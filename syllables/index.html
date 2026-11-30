@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Show the Syllables: Listen</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Baloo+Bhaijaan+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, for a child sitting next to a parent
+   IDEA: the book's own colour code, turned into a track list you tap
+   PICTURE: big orange/blue unit band with the two sounds, then three big track buttons
+   COLOUR and TYPE: cream paper, orange #f07a10 / blue #1f6fe5 / green #1a9e4b, Baloo 2
+   LAYOUT: unit chips on top, one unit at a time, tracks stacked in one column */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1b1a22);--card:light-dark(#fff,#262532);--ink:light-dark(#1f2340,#f3f1ff);--soft:light-dark(#6b6f86,#b8b6cc);--line:light-dark(#e6dccb,#111);
+--p:#f07a10;--b:#1f6fe5;--g:#1a9e4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+header{max-width:900px;margin:auto;padding:22px max(4vw,14px) 6px}
+h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:800}
+h1 .p{color:var(--p)}h1 .b{color:var(--b)}
+.lead{color:var(--soft);margin:6px 0 0}
+.ar{direction:rtl;font-family:"Baloo Bhaijaan 2",sans-serif;color:var(--g);margin:2px 0 0;font-weight:600}
+nav{max-width:900px;margin:auto;padding:14px max(4vw,14px);display:flex;flex-wrap:wrap;gap:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);font-weight:800;padding:6px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--g);border-color:var(--g);color:#fff}
+main{max-width:900px;margin:auto;padding:0 max(4vw,14px) 40px}
+.unit{display:none}.unit.on{display:block}
+.band{border-radius:26px;color:#fff;padding:18px 24px;background:linear-gradient(90deg,var(--p) 0 50%,var(--b) 50% 100%);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.band h2{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
+.band small{display:block;font-size:17px;opacity:.95}
+.big{background:#fff;border-radius:20px;padding:2px 18px;font:800 clamp(44px,9vw,72px)/1.1 "Baloo 2";white-space:nowrap}
+.big .p{color:var(--p)}.big .b{color:var(--b)}
+.tracks{display:grid;gap:14px;margin-top:18px}
+.tr{background:var(--card);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.play{grid-row:span 2;width:64px;height:64px;border-radius:50%;border:0;background:var(--g);color:#fff;font:800 26px "Baloo 2";cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.play.on{background:var(--p)}
+.play:focus-visible,nav a:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+.tr h3{margin:0;font-size:22px;line-height:1.2}
+.tr h3 span{color:var(--soft);font-size:16px;font-weight:600}
+.tr audio{width:100%;height:36px}
+.note{max-width:900px;margin:0 auto;padding:0 max(4vw,14px) 30px;color:var(--soft);font-size:15px}
+@media (prefers-reduced-motion:no-preference){.play{transition:transform .15s}.play.on{transform:scale(1.06)}}
+</style></head><body>
+<header>
+<h1><span class="p">Show the</span> <span class="b">Syllables!</span> Listen</h1>
+<p class="lead">Choose your unit, then tap a track. The track numbers match the book.</p>
+<p class="ar">اختر الوحدة، ثم اضغط على المقطع. أرقام المقاطع هي نفسها في الكتاب.</p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<p class="note">No sound? Turn up the volume and check that the phone is not on silent.</p>
+<script>
+{
+const U=[["Clap the Beats!","👏",""],["Open or Closed?","go","got"],["S + Consonant","s","p"],["Consonant + L","p","l"],["Consonant + R","t","r"],["Three at the Start","s","tr"],
+["Two at the End","n","d"],["Plural -s","-s","-es"],["Past -ed","-ed",""],["Big Endings","mps",""],["Don't Add a Vowel!","1","2"]];
+const T=[["Look and Say","say and clap"],["Listen","count or circle"],["Say It!","sentences and tongue twister"]];
+const pad=n=>String(n).padStart(2,'0');
+const card=(id,title,sub,file)=>`<div class="tr"><button class="play" data-a="${id}" aria-label="Play ${title}">▶</button><h3>${title} <span>${sub}</span></h3><audio id="${id}" preload="none" controls src="${file}"></audio></div>`;
+let nav=U.map((u,i)=>`<a href="#unit-${i+1}" data-id="unit-${i+1}">${i+1}: ${u[0]}</a>`).join('')+`<a href="#review" data-id="review">Review</a>`;
+let main=U.map((u,i)=>{const n=i+1;return `<section class="unit" id="unit-${n}"><div class="band"><div><h2>Unit ${n}: ${u[0]}</h2><small>Tracks ${n}.1, ${n}.2 and ${n}.3</small></div><div class="big"><span class="p">${u[1]}</span>${u[2]?' <span class="b">'+u[2]+'</span>':''}</div></div><div class="tracks">${T.map((t,k)=>card(`a${n}-${k+1}`,`Track ${n}.${k+1}: ${t[0]}`,t[1],`audio/U${pad(n)}-T${k+1}.mp3`)).join('')}</div></section>`}).join('');
+main+=`<section class="unit" id="review"><div class="band"><div><h2>Review</h2><small>Track 12.1</small></div><div class="big">⭐</div></div><div class="tracks">${card('a12-1','Track 12.1: Big Listening Test','one word from every unit','audio/U12-T1.mp3')}</div></section>`;
+document.getElementById('nav').innerHTML=nav;document.getElementById('main').innerHTML=main;
+const stopAll=except=>document.querySelectorAll('audio').forEach(a=>{if(a!==except){a.pause()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const a=document.getElementById(b.dataset.a);
+ if(a.paused){stopAll(a);try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(err){}}else a.pause()});
+document.querySelectorAll('audio').forEach(a=>{const b=document.querySelector(`.play[data-a="${a.id}"]`);
+ a.addEventListener('play',()=>{stopAll(a);b.classList.add('on');b.textContent='❚❚'});
+ const off=()=>{b.classList.remove('on');b.textContent='▶'};a.addEventListener('pause',off);a.addEventListener('ended',off)});
+const show=()=>{const h=(location.hash||'#unit-1').slice(1);const ok=document.getElementById(h)&&h!=='nav'&&h!=='main'?h:'unit-1';
+ document.querySelectorAll('.unit').forEach(s=>s.classList.toggle('on',s.id===ok));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===ok));stopAll(null)};
+window.addEventListener('hashchange',show);show();
+}
+</script></body></html>
